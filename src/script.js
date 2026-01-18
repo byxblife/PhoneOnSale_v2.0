@@ -180,13 +180,13 @@ function updateResults(price, y1, y2, y3, n, useInv, downPct, annualPct, monthly
 
     const statusEl = document.getElementById('currentStatus');
     if (maxProfit > 5000) {
-        statusEl.textContent = 'RECOMMENDED';
+        statusEl.textContent = '強烈建議換機';
         statusEl.style.color = 'var(--color-accent-green)'; // Force color or use class
     } else if (maxProfit > 0) {
-        statusEl.textContent = 'CONSIDER';
+        statusEl.textContent = '可考慮換機';
         statusEl.style.color = '#FFA500';
     } else {
-        statusEl.textContent = 'NOT ADVISED';
+        statusEl.textContent = '不建議換機';
         statusEl.style.color = 'var(--color-accent-alert)';
     }
 }
