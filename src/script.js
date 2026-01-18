@@ -1,4 +1,98 @@
 let chart;
+let currentLang = 'en-US';
+
+const translations = {
+    "zh-TW": {
+        title: "iPhone 換機<br>最佳化分析",
+        subtitle: "v2.0 | 投資與還款",
+        section_settings: "01 / 設定",
+        label_price: "iPhone 原價 (NT$)",
+        label_depreciation: "折舊率 (%)",
+        label_installments: "分期數 (月)",
+        label_manual_pay: "手動每月應付金額",
+        tip_manual_pay: "啟用後將忽略利率公式",
+        label_enable_invest: "啟用投資收益試算",
+        label_down_payment: "首付比例",
+        label_annual_return: "年化報酬率",
+        label_install_rate: "分期利率 (年化 %)",
+        label_show_baseline: "顯示 0% 利率對照線",
+        section_analysis: "02 / 分析",
+        card_crossover: "交叉點時間",
+        desc_crossover: "殘值 vs 累積償還",
+        card_optimal: "最佳換機",
+        desc_optimal: "建議區間",
+        card_max_profit: "最大正資產",
+        desc_max_profit: "資產 - 支出",
+        card_status: "目前建議",
+        desc_status: "基於當前參數的建議",
+        section_data: "03 / 詳細數據",
+        th_month: "月",
+        th_resale: "殘值",
+        th_paid: "每月應付",
+        th_cumulative: "累積償還",
+        th_resale_invest: "殘值+投資",
+        th_interest: "總利息",
+        th_diff: "差額",
+        th_advice: "建議",
+        // Dynamic
+        status_recommended: "強烈建議換機",
+        status_consider: "可考慮換機",
+        status_not_advised: "不建議換機",
+        chart_resale: "殘值",
+        chart_paid: "累積償還",
+        chart_resale_invest: "殘值 + 投資",
+        chart_baseline: "0% 基準",
+        advice_cross: "⚠️ 交叉點",
+        advice_best: "✅ 最佳",
+        advice_ok: "可考慮",
+        advice_no: "❌ 不建議"
+    },
+    "en-US": {
+        title: "iPhone Upgrade<br>Optimization",
+        subtitle: "v2.0 | Investment & Repayment",
+        section_settings: "01 / SETTINGS",
+        label_price: "Original Price (NT$)",
+        label_depreciation: "Depreciation Rate (%)",
+        label_installments: "Installments (Months)",
+        label_manual_pay: "Manual Monthly Payment",
+        tip_manual_pay: "Overrides interest formula when enabled",
+        label_enable_invest: "Enable Investment Calc",
+        label_down_payment: "Down Payment %",
+        label_annual_return: "Annual Return %",
+        label_install_rate: "Installment Rate (Annual %)",
+        label_show_baseline: "Show 0% Baseline",
+        section_analysis: "02 / ANALYSIS",
+        card_crossover: "Crossover Point",
+        desc_crossover: "Resale Value vs Paid",
+        card_optimal: "Optimal Term",
+        desc_optimal: "Recommended Range",
+        card_max_profit: "Max Net Asset",
+        desc_max_profit: "Asset - Expense",
+        card_status: "Recommendation",
+        desc_status: "Based on current parameters",
+        section_data: "03 / DATA DETAILS",
+        th_month: "Month",
+        th_resale: "Resale",
+        th_paid: "Monthly Pay",
+        th_cumulative: "Total Paid",
+        th_resale_invest: "Resale+Inv",
+        th_interest: "Total Interest",
+        th_diff: "Diff",
+        th_advice: "Advice",
+        // Dynamic
+        status_recommended: "STRONGLY RECOMMENDED",
+        status_consider: "CONSIDER",
+        status_not_advised: "NOT ADVISED",
+        chart_resale: "RESALE VALUE",
+        chart_paid: "PAID (CUMULATIVE)",
+        chart_resale_invest: "RESALE + INVEST",
+        chart_baseline: "0% BASELINE",
+        advice_cross: "⚠️ CROSS",
+        advice_best: "✅ BEST",
+        advice_ok: "OK",
+        advice_no: "❌ NO"
+    }
+};
 
 const controls = {
     phonePrice: document.getElementById('phonePrice'),
@@ -15,8 +109,35 @@ const controls = {
     showBaseline: document.getElementById('showBaseline'),
     // Manual Payment
     manualPayEnabled: document.getElementById('enableManualMonthlyPay'),
+    manualPayEnabled: document.getElementById('enableManualMonthlyPay'),
     manualMonthlyPay: document.getElementById('manualMonthlyPay')
 };
+
+function updateLanguage(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+
+    // Update static text
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang][key]) {
+            el.innerHTML = translations[lang][key];
+        }
+    });
+
+    // Update buttons state
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+        if (btn.getAttribute('data-lang') === lang) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+
+    // Update dynamic content
+    updateDisplays();
+    updateChart();
+}
 
 const displays = {
     year1: document.getElementById('year1Display'),
@@ -87,7 +208,8 @@ function updateDisplays() {
     displays.year1.textContent = `${controls.year1.value}%`;
     displays.year2.textContent = `${controls.year2.value}%`;
     displays.year3.textContent = `${controls.year3.value}%`;
-    displays.installments.textContent = `${controls.installments.value}期`;
+    const suffix = currentLang === 'zh-TW' ? '期' : ' mo';
+    displays.installments.textContent = `${controls.installments.value}${suffix}`;
     displays.downPayment.textContent = `${controls.downPayment?.value || 0}%`;
     displays.annualReturn.textContent = `${controls.annualReturn?.value || 0}%`;
 
@@ -140,6 +262,13 @@ function updateChart() {
     chart.data.datasets[2].hidden = !useInv;
     chart.data.datasets[3].data = paidBaseline;     // 0% 基準
     chart.data.datasets[3].hidden = !showBaseline;
+
+    // Update chart labels for language
+    chart.data.datasets[0].label = translations[currentLang].chart_resale;
+    chart.data.datasets[1].label = translations[currentLang].chart_paid;
+    chart.data.datasets[2].label = translations[currentLang].chart_resale_invest;
+    chart.data.datasets[3].label = translations[currentLang].chart_baseline;
+
     chart.update('none');
 
     updateResults(price, y1, y2, y3, n, useInv, downPct, annualPct, monthlyPay);
@@ -180,13 +309,13 @@ function updateResults(price, y1, y2, y3, n, useInv, downPct, annualPct, monthly
 
     const statusEl = document.getElementById('currentStatus');
     if (maxProfit > 5000) {
-        statusEl.textContent = '強烈建議換機';
+        statusEl.textContent = translations[currentLang].status_recommended;
         statusEl.style.color = 'var(--color-accent-green)'; // Force color or use class
     } else if (maxProfit > 0) {
-        statusEl.textContent = '可考慮換機';
+        statusEl.textContent = translations[currentLang].status_consider;
         statusEl.style.color = '#FFA500';
     } else {
-        statusEl.textContent = '不建議換機';
+        statusEl.textContent = translations[currentLang].status_not_advised;
         statusEl.style.color = 'var(--color-accent-alert)';
     }
 }
@@ -211,10 +340,10 @@ function updateTable(price, y1, y2, y3, n, useInv, downPct, annualPct, monthlyPa
         if (isCross) tr.style.border = '2px solid var(--color-accent-alert)';
 
         let advice = '';
-        if (isCross) advice = '⚠️ CROSS';
-        else if (diff > 5000) advice = '✅ BEST';
-        else if (diff > 0) advice = 'OK';
-        else advice = '❌ NO';
+        if (isCross) advice = translations[currentLang].advice_cross;
+        else if (diff > 5000) advice = translations[currentLang].advice_best;
+        else if (diff > 0) advice = translations[currentLang].advice_ok;
+        else advice = translations[currentLang].advice_no;
 
         tr.innerHTML = `
       <td>${m}</td>
@@ -243,7 +372,7 @@ function initChart() {
             labels: [],
             datasets: [
                 {
-                    label: 'RESALE VALUE',
+                    label: translations[currentLang].chart_resale,
                     data: [],
                     borderColor: '#F8552F', // Updated to Orange-Red
                     backgroundColor: 'rgba(248, 85, 47, 0.1)',
@@ -253,7 +382,7 @@ function initChart() {
                     pointHoverRadius: 6
                 },
                 {
-                    label: 'PAID (CUMULATIVE)',
+                    label: translations[currentLang].chart_paid,
                     data: [],
                     borderColor: '#0066FF', // Blue
                     backgroundColor: 'rgba(0,102,255,0.1)',
@@ -262,7 +391,7 @@ function initChart() {
                     pointRadius: 0
                 },
                 {
-                    label: 'RESALE + INVEST',
+                    label: translations[currentLang].chart_resale_invest,
                     data: [],
                     borderColor: '#CCFF00', // Neon Green
                     backgroundColor: 'rgba(204,255,0,0.1)',
@@ -272,7 +401,7 @@ function initChart() {
                     pointRadius: 0
                 },
                 {
-                    label: '0% BASELINE',
+                    label: translations[currentLang].chart_baseline,
                     data: [],
                     borderColor: '#999999',
                     borderWidth: 1,
@@ -357,13 +486,24 @@ function bindEvents() {
         }
         updateChart();
     });
+
+    // Language Switcher Events
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const lang = e.target.getAttribute('data-lang');
+            updateLanguage(lang);
+        });
+    });
 }
 
 function init() {
+    // Default to Zh-TW, but language switcher will handle initial render if we call updateLanguage
+    // However, chart init needs labels. 
+    // Let's Init Chart first with defaults, then updateLanguage will re-render everything correctly.
+
     initChart();
     bindEvents();
-    updateDisplays();
-    updateChart();
+    updateLanguage('en-US'); // Set default language
 }
 
 document.addEventListener('DOMContentLoaded', init);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en-US">
 
 <head>
     <meta charset="UTF-8" />
@@ -17,22 +17,28 @@
 <body>
     <div class="grid-container">
         <header class="header">
-            <h1>iPhone 換機<br>最佳化分析</h1>
-            <p class="subtitle">v2.0 | Investment & Repayment</p>
+            <div class="header-content">
+                <h1 data-i18n="title">iPhone 換機<br>最佳化分析</h1>
+                <p class="subtitle" data-i18n="subtitle">v2.0 | Investment & Repayment</p>
+            </div>
+            <div class="lang-switcher">
+                <button class="lang-btn" data-lang="zh-TW">中</button>
+                <button class="lang-btn active" data-lang="en-US">EN</button>
+            </div>
         </header>
 
         <main class="main-content">
             <!-- Control Panel -->
             <section class="panel controls">
-                <h2 class="section-title">01 / SETTINGS</h2>
+                <h2 class="section-title" data-i18n="section_settings">01 / SETTINGS</h2>
 
                 <div class="control-group">
-                    <label for="phonePrice">iPhone 原價 (NT$)</label>
+                    <label for="phonePrice" data-i18n="label_price">iPhone 原價 (NT$)</label>
                     <input type="number" id="phonePrice" value="40000" min="10000" max="100000" step="500" />
                 </div>
 
                 <div class="control-group">
-                    <label>折舊率 (%)</label>
+                    <label data-i18n="label_depreciation">折舊率 (%)</label>
                     <div class="slider-group">
                         <label for="year1Depreciation">Year 1 <span id="year1Display">40%</span></label>
                         <input type="range" id="year1Depreciation" min="5" max="95" value="40" step="1" />
@@ -48,7 +54,8 @@
                 </div>
 
                 <div class="control-group">
-                    <label for="installments">分期數 (月) <span id="installmentsDisplay">24期</span></label>
+                    <label for="installments" data-i18n="label_installments">分期數 (月) <span
+                            id="installmentsDisplay">24期</span></label>
                     <input type="range" id="installments" min="3" max="30" value="24" step="1" />
                 </div>
 
@@ -58,13 +65,13 @@
                         <label class="switch">
                             <input type="checkbox" id="enableManualMonthlyPay" />
                             <span class="track"></span>
-                            <span class="label-text">手動每月應付金額</span>
+                            <span class="label-text" data-i18n="label_manual_pay">手動每月應付金額</span>
                         </label>
                     </div>
                     <div class="manual-input-wrapper">
                         <input type="number" id="manualMonthlyPay" value="0" min="0" step="100" disabled
                             placeholder="輸入金額..." />
-                        <div class="tip">啟用後將忽略利率公式</div>
+                        <div class="tip" data-i18n="tip_manual_pay">啟用後將忽略利率公式</div>
                     </div>
                 </div>
 
@@ -74,17 +81,19 @@
                     <label class="switch">
                         <input type="checkbox" id="enableInvestment" />
                         <span class="track"></span>
-                        <span class="label-text">啟用投資收益試算</span>
+                        <span class="label-text" data-i18n="label_enable_invest">啟用投資收益試算</span>
                     </label>
                 </div>
 
                 <div id="investmentSettings" class="hidden">
                     <div class="slider-group">
-                        <label for="downPayment">首付比例 <span id="downPaymentDisplay">30%</span></label>
+                        <label for="downPayment" data-i18n="label_down_payment">首付比例 <span
+                                id="downPaymentDisplay">30%</span></label>
                         <input type="range" id="downPayment" min="0" max="100" value="30" step="1" />
                     </div>
                     <div class="slider-group">
-                        <label for="annualReturn">年化報酬率 <span id="annualReturnDisplay">8%</span></label>
+                        <label for="annualReturn" data-i18n="label_annual_return">年化報酬率 <span
+                                id="annualReturnDisplay">8%</span></label>
                         <input type="range" id="annualReturn" min="0" max="20" value="8" step="0.5" />
                     </div>
                 </div>
@@ -92,7 +101,7 @@
                 <div class="divider"></div>
 
                 <div class="control-group">
-                    <label for="installmentRate">分期利率 (年化 %)</label>
+                    <label for="installmentRate" data-i18n="label_install_rate">分期利率 (年化 %)</label>
                     <input type="number" id="installmentRate" value="0" min="0" max="20" step="0.1" />
                 </div>
 
@@ -100,38 +109,38 @@
                     <label class="switch">
                         <input type="checkbox" id="showBaseline" checked />
                         <span class="track"></span>
-                        <span class="label-text">顯示 0% 利率對照線</span>
+                        <span class="label-text" data-i18n="label_show_baseline">顯示 0% 利率對照線</span>
                     </label>
                 </div>
             </section>
 
             <!-- Chart & Results Panel -->
             <section class="panel analysis">
-                <h2 class="section-title">02 / ANALYSIS</h2>
+                <h2 class="section-title" data-i18n="section_analysis">02 / ANALYSIS</h2>
                 <div class="chart-wrapper">
                     <canvas id="depreciationChart"></canvas>
                 </div>
 
                 <div class="results-grid">
                     <div class="card result-card" id="crossoverCard">
-                        <h3>交叉點時間</h3>
+                        <h3 data-i18n="card_crossover">交叉點時間</h3>
                         <div class="value" id="crossoverTime">—</div>
-                        <p class="desc">殘值 vs 累積償還</p>
+                        <p class="desc" data-i18n="desc_crossover">殘值 vs 累積償還</p>
                     </div>
                     <div class="card result-card accent-blue" id="optimalCard">
-                        <h3>最佳換機</h3>
+                        <h3 data-i18n="card_optimal">最佳換機</h3>
                         <div class="value" id="optimalTime">—</div>
-                        <p class="desc">建議區間</p>
+                        <p class="desc" data-i18n="desc_optimal">建議區間</p>
                     </div>
                     <div class="card result-card accent-green" id="maxProfitCard">
-                        <h3>最大正資產</h3>
+                        <h3 data-i18n="card_max_profit">最大正資產</h3>
                         <div class="value" id="maxProfit">—</div>
-                        <p class="desc">資產 - 支出</p>
+                        <p class="desc" data-i18n="desc_max_profit">資產 - 支出</p>
                     </div>
                     <div class="card result-card" id="statusCard">
-                        <h3>目前建議</h3>
+                        <h3 data-i18n="card_status">目前建議</h3>
                         <div class="value" id="currentStatus">—</div>
-                        <p class="desc">基於當前參數的建議</p>
+                        <p class="desc" data-i18n="desc_status">基於當前參數的建議</p>
                     </div>
                 </div>
             </section>
@@ -139,19 +148,19 @@
 
         <!-- Data Table -->
         <section class="panel data-table-section">
-            <h2 class="section-title">03 / DATA DETAILS</h2>
+            <h2 class="section-title" data-i18n="section_data">03 / DATA DETAILS</h2>
             <div class="table-container">
                 <table>
                     <thead>
                         <tr>
-                            <th>Month</th>
-                            <th>殘值</th>
-                            <th>每月應付</th>
-                            <th>累積償還</th>
-                            <th>殘值+投資</th>
-                            <th>總利息</th>
-                            <th>差額</th>
-                            <th>建議</th>
+                            <th data-i18n="th_month">Month</th>
+                            <th data-i18n="th_resale">殘值</th>
+                            <th data-i18n="th_paid">每月應付</th>
+                            <th data-i18n="th_cumulative">累積償還</th>
+                            <th data-i18n="th_resale_invest">殘值+投資</th>
+                            <th data-i18n="th_interest">總利息</th>
+                            <th data-i18n="th_diff">差額</th>
+                            <th data-i18n="th_advice">建議</th>
                         </tr>
                     </thead>
                     <tbody id="tableBody"></tbody>
