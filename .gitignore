@@ -1,0 +1,9 @@
+# 1. 先忽略所有檔案 (Ignore Everything)
+*
+
+# 2. 允許 src 資料夾 (Allow src)
+!src/
+!src/**
+
+# 3. 允許 .gitignore 本身 (不然這個規則檔自己會消失)
+!.gitignore
